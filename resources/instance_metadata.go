@@ -14,7 +14,7 @@ func InstanceMetadata() *schema.Table {
 		Name:     "openstack_instance_metadata",
 		Resolver: fetchInstanceMetadata,
 		Transform: transformers.TransformWithStruct(
-			&Pair{},
+			&Pair[string, string]{},
 			transformers.WithNameTransformer(transform.TagNameTransformer), // use cq-name tags to translate name
 			transformers.WithTypeTransformer(transform.TagTypeTransformer), // use cq-type tags to translate type
 			//transformers.WithSkipFields("OriginalName", "ExtraSpecs"),
@@ -29,7 +29,7 @@ func fetchInstanceMetadata(ctx context.Context, meta schema.ClientMeta, parent *
 	instance := parent.Item.(*Instance)
 
 	for k, v := range instance.Metadata {
-		pair := &Pair{
+		pair := &Pair[string, string]{
 			Key:   k,
 			Value: v,
 		}
@@ -38,9 +38,4 @@ func fetchInstanceMetadata(ctx context.Context, meta schema.ClientMeta, parent *
 	}
 
 	return nil
-}
-
-type Pair struct {
-	Key   string `cq-name:"key"`
-	Value string `cq-name:"value"`
 }
